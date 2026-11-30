@@ -175,3 +175,169 @@ html[data-theme="dark"]
     }
 }
 
+
+/* ==================================================
+   VerbQuest - Multiplayer QR Invitations
+   ================================================== */
+
+.vq-invite-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+    margin-block: 24px;
+    padding: clamp(16px, 3vw, 28px);
+    background: #e6f4ff;
+    border: 1px solid #bddcff;
+    border-radius: 16px;
+}
+
+.vq-invite-code,
+.vq-invite-qr {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-width: 0;
+    text-align: center;
+}
+
+.vq-invite-label {
+    color: #0756a5;
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+}
+
+.vq-invite-code .room-code {
+    display: block;
+    max-width: 100%;
+    margin: 0;
+    font-size: clamp(1.4rem, 5vw, 2.4rem);
+    letter-spacing: .12em;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+    user-select: all;
+}
+
+.vq-invite-code button {
+    width: min(100%, 260px);
+    min-height: 48px;
+}
+
+.vq-invite-panel p {
+    margin: 0;
+    line-height: 1.5;
+    font-size: .85rem;
+}
+
+.vq-qr-frame {
+    display: grid;
+    place-items: center;
+    width: min(100%, 272px);
+    padding: 12px;
+    background: #fff;
+    border: 1px solid #d3e4f5;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(8, 45, 80, .1);
+}
+
+.vq-qr-frame:has(img[hidden]) {
+    display: none;
+}
+
+#roomQrImage {
+    display: block;
+    width: 100%;
+    max-width: 240px;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.vq-qr-status {
+    color: #805600;
+    max-width: 38ch;
+}
+
+/* Desktop and tablets */
+
+@media (min-width: 700px) {
+
+    .vq-invite-panel:has(#roomQrInvite:not([hidden])) {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .vq-invite-qr {
+        padding-inline-start: 24px;
+        border-inline-start: 1px solid #bddcff;
+    }
+
+}
+
+/* Dark mode */
+
+html[data-theme="dark"] .vq-invite-panel {
+    background: #1b304b;
+    border-color: #405777;
+}
+
+html[data-theme="dark"] .vq-invite-label {
+    color: #99d2ff;
+}
+
+html[data-theme="dark"] .vq-invite-qr {
+    border-color: #405777;
+}
+
+html[data-theme="dark"] .vq-qr-status {
+    color: #ffe400;
+}
+
+/* Keep the QR itself black and white in both themes. */
+
+html[data-theme="dark"] .vq-qr-frame {
+    background: #fff;
+    border-color: #fff;
+}
+
+/* Small devices */
+
+@media (max-width: 400px) {
+
+    .vq-invite-panel {
+        padding: 14px;
+        gap: 20px;
+    }
+
+    .vq-invite-code button {
+        width: 100%;
+    }
+
+}
+
+/* Accessible motion */
+
+@media (prefers-reduced-motion: no-preference) {
+
+    #roomQrImage:not([hidden]) {
+        animation: vqQrAppear .25s ease-out;
+    }
+
+    @keyframes vqQrAppear {
+        from {
+            opacity: .5;
+            transform: scale(.97);
+        }
+
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+}
+
