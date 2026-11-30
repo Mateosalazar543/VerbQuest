@@ -73,10 +73,16 @@
       disconnect();showScreen($m('startScreen'));window.alert(e.message);
     });
   }
-  function roomInvite(){
+  function roomInviteUrl(){
     const url=new URL(window.location.href);
-    url.search='';url.hash='';url.searchParams.set('room',session.code);
-    return `${url.toString()}\nRoom code: ${session.code}`;
+    url.search='';
+    url.hash='';
+    url.searchParams.set('room',session.code);
+    return url.toString();
+  }
+
+  function roomInvite(){
+    return `${roomInviteUrl()}\nRoom code: ${session.code}`;
   }
   async function copyInvitation(){
     const data=roomInvite();
@@ -97,6 +103,11 @@
     $m('lobbyStatus').textContent=`${data.joined}/${data.capacity} players`;
     $m('lobbyDetails').textContent=`${data.joined} joined · ${data.capacity} maximum capacity (not required) · ${data.duration} min total · ${data.mode} mode`;
     const host=data.role==='admin';
+
+    window.VerbQuestRoomQR?.render(
+      roomInviteUrl(),
+      host
+    );
     $m('startOnlineButton').hidden=!host;
     $m('startOnlineButton').disabled=data.joined<data.required;
     $m('startOnlineButton').textContent=data.joined<data.required?'Waiting for first player…':`Start now (${data.joined} ${data.joined===1?'player':'players'})`;
