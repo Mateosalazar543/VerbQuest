@@ -71,7 +71,7 @@
     next.disabled = index === modes.length - 1;
     updateSummary();
     nativeMode.dispatchEvent(new Event('change', {bubbles: true}));
-    if (move) centerTile(modes[index]);
+    if (move && rail.scrollWidth > rail.clientWidth) centerTile(modes[index]);
     if (focus) modes[index].focus({preventScroll: true});
   }
 
@@ -98,7 +98,7 @@
 
   // Al deslizar la biblioteca en un celular, la tarjeta más cercana al centro queda elegida.
   rail.addEventListener('scroll', () => {
-    if (scrollSelectionSuppressed) return;
+    if (scrollSelectionSuppressed || rail.scrollWidth <= rail.clientWidth) return;
     clearTimeout(swipeTimer);
     swipeTimer = setTimeout(() => {
       const center = rail.getBoundingClientRect().left + rail.clientWidth / 2;

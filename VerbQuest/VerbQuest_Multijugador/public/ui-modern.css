@@ -1,0 +1,177 @@
+/* VerbQuest UI: scoped overrides, shared geometry and interaction tokens. */
+:root { --vq-shell: 1080px; --vq-pad: clamp(16px, 3vw, 32px); --vq-radius: 16px; --vq-focus: #075cb3; }
+.app { width: min(calc(100% - 24px), var(--vq-shell)); }
+.app .panel.screen:not(#startScreen) { max-width: 100%; }
+#startScreen .hero, #startScreen .settings { width: 100%; max-width: none; box-sizing: border-box; padding: var(--vq-pad); }
+#startScreen .hero { background: #0756a5; border-radius: var(--vq-radius); grid-template-columns: minmax(0,1fr); gap: 24px; margin-bottom: 20px; color: #fff; }
+html[data-theme="dark"] #startScreen .hero { background: #142e4e; }
+#startScreen .hero h1 .hl { color: #ffe400; }
+#startScreen .hero :is(.eyebrow,p,p b) { color: #fff; }
+#startScreen .hero-cta { display: inline-flex; align-items: center; justify-content: center; margin-top: 20px; min-height: 48px; background: #ffe400; border: 2px solid #111; color: #111; }
+#startScreen .hero-cta:hover { background: #fff195; }
+#startScreen .hero-notice { display: block; width: 100%; text-align: left; font: inherit; border: 1px solid #b5d9ff; cursor: pointer; box-shadow: 0 4px 0 #062f63; transition: transform .2s,box-shadow .2s; }
+#startScreen .hero-notice:hover { transform: translateY(-3px); box-shadow: 0 7px 0 #062f63; }
+#startScreen .hero-art.vq-phone { display: flex; width: min(100%,300px); height: auto; min-height: 0; transform: none; overflow: visible; }
+.vq-phone__choice { width: 100%; text-align: left; cursor: pointer; min-height: 44px; }
+.vq-phone__choice:not(:disabled):hover { border-color: #135b32; background: #e2fae9; }
+.vq-phone__choice.vq-demo-wrong { background: #ffdddd; border-color: #a32828; }
+.vq-phone__choice:disabled { cursor: default; opacity: 1; }
+.vq-phone__word { color: #103321; }
+.vq-demo-next { min-height: 44px; margin-top: 8px; font: inherit; font-size: .78rem; font-weight: 800; background: #103321; color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
+#challengeSetup { scroll-margin-top: 16px; }
+.vq-main-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-bottom: 24px; background: #e6f4ff; padding: 6px; border-radius: 12px; }
+.vq-main-tabs button { font: inherit; font-weight: 800; min-height: 48px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: #173451; cursor: pointer; }
+.vq-main-tabs button[aria-selected="true"] { background: #111; color: #fff; }
+html[data-theme="dark"] .vq-main-tabs { background: #1b304b; }
+html[data-theme="dark"] .vq-main-tabs button { color: #e7f3ff; }
+html[data-theme="dark"] .vq-main-tabs button[aria-selected="true"] { background: #ffe400; color: #111; }
+.vq-start-action { margin: 16px 0 24px; }
+.vq-start-action .btn { width: 100%; min-height: 52px; animation: none; }
+#soloPanel .hint { margin-top: 20px; }
+#multiPanel .multiplayer-start { margin-top: 0; }
+.vq-room-group { min-width: 0; margin: 0; padding: 0; border: 0; }
+.vq-room-group legend { font-weight: 800; margin-bottom: 10px; }
+#adminControls { grid-template-columns: minmax(0,1fr); gap: 20px; }
+.vq-room-choices { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,105px),1fr)); gap: 8px; }
+.online-form .vq-room-choice { position: relative; display: block; margin: 0; cursor: pointer; }
+.online-form .vq-room-choice input { position: absolute; opacity: 0; width: 1px; height: 1px; padding: 0; }
+.vq-room-choice span { display: grid; place-items: center; text-align: center; min-height: 48px; padding: 8px; border: 2px solid #cbdbe9; border-radius: 9px; background: #f7fafc; color: #111; transition: background .2s,border-color .2s; }
+.vq-room-choice:hover span { border-color: #075cb3; }
+.vq-room-choice input:checked + span { background: #111; border-color: #111; color: #ffe400; }
+html[data-theme="dark"] .vq-room-choice span { background: #182d47; border-color: #526581; color: #fff; }
+html[data-theme="dark"] .vq-room-choice input:checked + span { background: #ffe400; border-color: #ffe400; color: #111; }
+.vq-room-choice input:focus-visible + span, .vq-main-tabs button:focus-visible, .vq-phone button:focus-visible { outline: 3px solid var(--vq-focus); outline-offset: 3px; }
+html[data-theme="dark"] { --vq-focus: #ffe400; }
+#startScreen .hero button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.progress-track,.timer-track,.mini-progress,.vq-phone__progress { height: 10px; border-radius: 999px; }
+.progress-fill,.mini-progress > div,.vq-phone__progress > span { border-radius: inherit; transition: width .35s ease; }
+.timer-fill { border-radius: inherit; }
+.question-word:not(.context-word) { line-height: 1.2; padding: .06em .14em .12em; background: linear-gradient(transparent 80%, #ffe400 80%, #ffe400 94%, transparent 94%); }
+@media (min-width: 721px) { #startScreen .hero { grid-template-columns: minmax(0,1.2fr) minmax(0,.8fr); } }
+@media (min-width: 941px) { .vq-rail-nav { display: none; } .vq-game-rail { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); overflow: visible; } }
+@media (prefers-reduced-motion: reduce) { .vq-main-tabs button,.vq-room-choice span,#startScreen .hero-notice,.progress-fill,.mini-progress > div,.vq-phone__progress > span { transition: none; } #startScreen .hero-notice:hover { transform: none; } }
+
+/* ==================================================
+   VerbQuest - Open Hero Refinement
+   ================================================== */
+
+#startScreen .hero,
+html[data-theme="dark"] #startScreen .hero {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+#startScreen .hero h1 {
+    text-shadow: 0 2px 3px rgba(5, 35, 70, .4);
+}
+
+#startScreen .hero h1 .hl {
+    color: #ffe400;
+}
+
+#startScreen .hero-notice {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
+}
+
+#startScreen .hero-notice:hover {
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .18);
+}
+
+html:not([data-theme="dark"]) #startScreen .hero > div > p,
+html:not([data-theme="dark"]) #startScreen .hero > div > p b {
+    color: #082d50;
+}
+
+
+/* ==================================================
+   VerbQuest - Inline Multiplayer Experience
+   ================================================== */
+
+#multiPanel .vq-inline-room {
+    min-width: 0;
+}
+
+#multiPanel .online-config-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+#multiPanel .online-config-tabs button {
+    min-height: 48px;
+}
+
+#multiPanel .online-config-tabs button.active {
+    background: #111;
+    color: #fff;
+    border-color: #111;
+}
+
+html[data-theme="dark"]
+#multiPanel .online-config-tabs button.active {
+    background: #ffe400;
+    color: #111;
+    border-color: #ffe400;
+}
+
+/* Shared challenge cards */
+
+#multiPanel #vqRoomRail {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+}
+
+#multiPanel .vq-game-tile {
+    width: 100%;
+}
+
+#multiPanel #roomChallengePicker {
+    margin: 0;
+    min-width: 0;
+}
+
+/* Room configuration */
+
+#multiPanel #onlineForm {
+    gap: 16px;
+}
+
+#multiPanel #onlineForm > p {
+    margin: 0;
+}
+
+#multiPanel #onlineForm .btn {
+    min-height: 52px;
+}
+
+/* Desktop */
+
+@media (min-width: 941px) {
+    #multiPanel #vqRoomRail {
+        grid-template-columns:
+            repeat(4, minmax(0, 1fr));
+    }
+}
+
+/* Compact mobile devices */
+
+@media (max-width: 480px) {
+    #multiPanel .vq-game-cover {
+        height: 132px;
+        padding: 8px;
+    }
+
+    #multiPanel .vq-cover-mark {
+        font-size: 1.7rem;
+        top: 35px;
+        right: 5px;
+    }
+
+    #multiPanel .vq-cover-words {
+        font-size: .95rem;
+    }
+}
+

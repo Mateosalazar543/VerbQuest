@@ -22,13 +22,12 @@ test('80 verbos; cinco niveles producen cuatro opciones distintas y una única r
   }
 });
 
-test('sala permite 10 o más jugadores pero no inicia con nueve',()=>{
+test('sala tiene capacidad mínima de 10 pero puede iniciar con un participante',()=>{
   let now=0;const service=new GameService({now:()=>now});
   assert.throws(()=>service.create({name:'Host',capacity:9,duration:1}),/10 a 50/);
   const host=service.create({name:'Host',capacity:10,duration:1});
-  for(let i=0;i<9;i++)service.join({code:host.code,name:`Player ${i}`});
-  assert.throws(()=>service.start(host.code,host.token),/al menos 10/);
-  service.join({code:host.code,name:'Player 10'});
+  assert.throws(()=>service.start(host.code,host.token),/al menos un jugador/);
+  service.join({code:host.code,name:'Player 1'});
   service.start(host.code,host.token);
   assert.equal(service.room(host.code).phase,'playing');
   assert.throws(()=>service.join({code:host.code,name:'late player'}),/ya comenzó/);

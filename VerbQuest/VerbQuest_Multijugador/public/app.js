@@ -93,7 +93,7 @@
 
     /* ===== 2. ESTADO, DATOS LOCALES Y UTILIDADES ===== */
     const $ = id => document.getElementById(id);
-    const screens = [$('startScreen'), $('gameScreen'), $('resultScreen'), $('onlineSetupScreen'), $('onlineLobbyScreen'), $('onlineGameScreen'), $('onlineResultsScreen')];
+    const screens = [$('startScreen'), $('gameScreen'), $('resultScreen'), $('onlineLobbyScreen'), $('onlineGameScreen'), $('onlineResultsScreen')];
     const MODES = ['past', 'participle', 'base'];
     const LEVELS = ['Starter', 'Explorer', 'Practitioner', 'Advanced', 'Expert'];
     const STORE_KEY = 'verbquest_mastery_v1';
@@ -782,9 +782,10 @@
     });
     document.addEventListener('keydown', event => {
       if ($('gameScreen').hidden || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
-      if (!state.answered && /^[1-4]$/.test(event.key)) {
-        const button = $('answers').children[Number(event.key) - 1];
+      if (window.VerbQuestUI.isEditing(document.activeElement)) return;
+      const index = window.VerbQuestUI.answerIndex(event.key);
+      if (!state.answered && index >= 0) {
+        const button = $('answers').children[index];
         if (button) { event.preventDefault(); button.click(); }
       } else if (state.answered && event.key === 'Enter') {
         event.preventDefault(); nextQuestion();
