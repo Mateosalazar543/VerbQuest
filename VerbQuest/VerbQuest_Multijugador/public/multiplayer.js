@@ -14,30 +14,36 @@
   async function api(action,data={}){
     let response;
     try{response=await fetch(`/api/${action}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});}
-    catch{throw Error('No se pudo conectar al servidor. Si estás en Render Free, espera unos 60 segundos y vuelve a intentarlo.');}
+    catch{throw Error(window.VerbQuestUI.en.connection);}
     const result=await response.json();
-    if(!response.ok)throw Error(result.error||'Error de conexión.');
+    if(!response.ok)throw Error(window.VerbQuestUI.error(result.error));
     return result;
   }
   async function readState(){
     const url=`/api/state?code=${encodeURIComponent(session.code)}&token=${encodeURIComponent(session.token)}`;
     const response=await fetch(url);
     const result=await response.json();
-    if(!response.ok)throw Error(result.error||'La sala no está disponible.');
+    if(!response.ok)throw Error(window.VerbQuestUI.error(result.error,window.VerbQuestUI.en.roomUnavailable));
     return result;
   }
   function showSetup(mode){
+    if(busy)return;
     setupMode=mode;
     $m('onlineSetupTitle').textContent=mode==='create'?'Create a room':'Join a room';
     $m('adminControls').hidden=mode!=='create';
     $m('joinCodeWrap').hidden=mode!=='join';
     $m('joinCode').required=mode==='join';
+    $m('joinCode').disabled=mode!=='join';
+    $m('roomChallengePicker').hidden=mode!=='create';
+    $m('roomCapacityNote').hidden=mode!=='create';
+    $m('tabCreate').setAttribute('aria-pressed',String(mode==='create'));
+    $m('tabJoin').setAttribute('aria-pressed',String(mode==='join'));
     $m('tabCreate').classList.toggle('active',mode==='create');
     $m('tabJoin').classList.toggle('active',mode==='join');
     $m('submitRoomButton').textContent=mode==='create'?'Create room →':'Join challenge →';
     errorAt('onlineSetupError','');
-    showScreen($m('onlineSetupScreen'));
-    $m('onlineName').focus();
+    if($m('startScreen').hidden)showScreen($m('startScreen'));
+    $m('multiTab').click();
   }
   function disconnect(clear=true){
     if(stream){stream.close();stream=null;}
@@ -55,13 +61,13 @@
       try{const next=JSON.parse(event.data);render(next);}catch(e){console.error('Invalid room state',e);}
     });
     stream.addEventListener('closed',event=>{
-      const message=JSON.parse(event.data).message||'La sala se ha cerrado.';
+      const message=window.VerbQuestUI.error(JSON.parse(event.data).message,window.VerbQuestUI.en.roomClosed);
       disconnect();showScreen($m('startScreen'));window.alert(message);
     });
     stream.onerror=()=>{
       if(!session)return;
-      if(view?.phase==='lobby')$m('lobbyNote').textContent='Reconectando con el servidor…';
-      if(view?.phase==='playing')$m('onlineGameEyebrow').textContent='Reconectando…';
+      if(view?.phase==='lobby')$m('lobbyNote').textContent=window.VerbQuestUI.en.reconnectServer;
+      if(view?.phase==='playing')$m('onlineGameEyebrow').textContent=window.VerbQuestUI.en.reconnect;
     };
     readState().then(render).catch(e=>{
       disconnect();showScreen($m('startScreen'));window.alert(e.message);
@@ -225,11 +231,8 @@
     }catch(e){errorAt('onlineSetupError',e.message);}
     finally{busy=false;$m('submitRoomButton').disabled=false;}
   }
-  $m('createRoomButton').addEventListener('click',()=>showSetup('create'));
-  $m('joinRoomButton').addEventListener('click',()=>showSetup('join'));
   $m('tabCreate').addEventListener('click',()=>showSetup('create'));
   $m('tabJoin').addEventListener('click',()=>showSetup('join'));
-  $m('backFromSetup').addEventListener('click',()=>showScreen($m('startScreen')));
   $m('onlineForm').addEventListener('submit',submitRoom);
   $m('copyRoomButton').addEventListener('click',copyInvitation);
   $m('startOnlineButton').addEventListener('click',async()=>{
@@ -248,9 +251,10 @@
   setInterval(refreshClock,200);
   document.addEventListener('keydown',e=>{
     if($m('onlineGameScreen').hidden||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
-    if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;
-    if(!view?.self.answered && /^[1-4]$/.test(e.key)){
-      e.preventDefault();$m('onlineAnswers').children[Number(e.key)-1]?.click();
+    if(window.VerbQuestUI.isEditing(document.activeElement))return;
+    const index=window.VerbQuestUI.answerIndex(e.key);
+    if(view?.self && !view.self.answered && index>=0){
+      e.preventDefault();$m('onlineAnswers').children[index]?.click();
     } else if(view?.self.answered && e.key==='Enter'){
       e.preventDefault();$m('onlineNextButton').click();
     }
@@ -261,5 +265,12 @@
     openRoom(stored);
   }else if(inviteCode&&/^[A-Z2-9]{6}$/i.test(inviteCode)){
     showSetup('join');$m('joinCode').value=inviteCode.toUpperCase();
+    requestAnimationFrame(() => {
+      $m('challengeSetup').scrollIntoView({
+        block:'start',
+        behavior:'auto'
+      });
+      $m('onlineName').focus({preventScroll:true});
+    });
   }
 })();

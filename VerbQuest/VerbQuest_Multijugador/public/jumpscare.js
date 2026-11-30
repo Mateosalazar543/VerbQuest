@@ -36,25 +36,25 @@
 
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
-    overlay.setAttribute('aria-label', 'Nombre no permitido');
+    overlay.setAttribute('aria-label', window.VerbQuestUI.en.blocked);
 
     overlay.innerHTML = `
       <button
         class="vq-jumpscare__close"
         type="button"
-        aria-label="Cerrar susto">
-        Cerrar ✕
+        aria-label="${window.VerbQuestUI.en.close}">
+        ${window.VerbQuestUI.en.close} ✕
       </button>
 
       <div class="vq-jumpscare__content">
         <img
-          alt="Freddy Fazbear aparece en pantalla"
+          alt="${window.VerbQuestUI.en.scare}"
           width="200"
           height="113">
 
         <p>
-          Nombre no permitido.
-          Respeta las normas de VerbQuest.
+          ${window.VerbQuestUI.en.blocked}
+          ${window.VerbQuestUI.en.rules}
         </p>
       </div>
     `;
@@ -140,7 +140,7 @@
     const error = document.getElementById('onlineSetupError');
 
     if (error) {
-      error.textContent = outcome.error;
+      error.textContent = window.VerbQuestUI.error(outcome.error);
       error.hidden = false;
     }
 

@@ -45,16 +45,16 @@
     const isDark = currentTheme === "dark";
 
     toggle.textContent = isDark
-      ? "☀️ Modo claro"
-      : "🌙 Modo oscuro";
+      ? `☀️ ${window.VerbQuestUI.en.light}`
+      : `🌙 ${window.VerbQuestUI.en.dark}`;
 
     toggle.setAttribute(
       "aria-label",
-      isDark ? "Activar modo claro" : "Activar modo oscuro"
+      isDark ? window.VerbQuestUI.en.light : window.VerbQuestUI.en.dark
     );
 
     toggle.setAttribute("aria-pressed", String(isDark));
-    toggle.title = isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro";
+    toggle.title = isDark ? window.VerbQuestUI.en.light : window.VerbQuestUI.en.dark;
   }
 
   function changeTheme() {

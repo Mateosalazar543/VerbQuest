@@ -32,6 +32,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./ui-modern.css">
+  <script src="./ui-config.js"></script>
   <script src="./theme-toggle.js"></script>
 </head>
 <body>
@@ -50,29 +52,29 @@
             <p class="eyebrow">English challenge</p>
             <h1 id="welcomeTitle">Master <span class="hl">irregular</span> verbs</h1>
             <p>Practice the <b>base form</b>, <b>simple past</b> and <b>past participle</b> in a fast, fun multiple-choice challenge.</p>
-            <aside class="hero-notice"><small>THE DAILY CHALLENGE ↗</small><strong>One verb at a time. Better every round.</strong></aside>
+            <button id="heroStart" class="btn hero-cta" type="button" data-i18n="start">Start Practicing</button>
+            <button id="dailyChallenge" class="hero-notice" type="button"><small data-i18n="daily">THE DAILY CHALLENGE ↗</small><strong data-i18n="dailyDescription">One verb at a time. Better every round.</strong></button>
           </div>
-          <div class="hero-art vq-phone" aria-hidden="true">
-            <div class="vq-phone__top">
-              <span class="vq-phone__logo">Verb<span>Quest</span></span>
-              <span class="vq-phone__count">1 / 10</span>
+          <section class="hero-art vq-phone" aria-label="Interactive practice demo">
+            <div class="vq-phone__top"><span class="vq-phone__logo">Verb<span>Quest</span></span><span id="demoCount" class="vq-phone__count">1 / 3</span></div>
+            <div id="demoProgressTrack" class="vq-phone__progress" role="progressbar" aria-label="Demo progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><span id="demoProgress"></span></div>
+            <div class="vq-phone__prompt"><span class="vq-phone__eyebrow">SIMPLE PAST</span><span class="vq-phone__intro">What is the past of</span><strong id="demoWord" class="vq-phone__word">GO?</strong></div>
+            <div id="demoChoices" class="vq-phone__choices" role="group" aria-label="Demo answers">
+              <button class="vq-phone__choice" type="button"><b>A</b><span>went</span></button>
+              <button class="vq-phone__choice" type="button"><b>B</b><span>gone</span></button>
+              <button class="vq-phone__choice" type="button"><b>C</b><span>goes</span></button>
+              <button class="vq-phone__choice" type="button"><b>D</b><span>going</span></button>
             </div>
-            <div class="vq-phone__progress"><span></span></div>
-            <div class="vq-phone__prompt">
-              <span class="vq-phone__eyebrow">SIMPLE PAST</span>
-              <span class="vq-phone__intro">What is the past of</span>
-              <strong class="vq-phone__word">GO<span>?</span></strong>
-            </div>
-            <div class="vq-phone__choices">
-              <div class="vq-phone__choice vq-phone__choice--correct"><b>A</b><span>went</span><i>✓</i></div>
-              <div class="vq-phone__choice"><b>B</b><span>gone</span></div>
-              <div class="vq-phone__choice"><b>C</b><span>goes</span></div>
-              <div class="vq-phone__choice"><b>D</b><span>going</span></div>
-            </div>
-            <div class="vq-phone__footer"><span class="vq-phone__footer-dot"></span> Correct answer</div>
-          </div>
+            <div id="demoFeedback" class="vq-phone__footer" role="status">Choose the correct answer</div>
+            <button id="demoNext" class="vq-demo-next" type="button" hidden>Next demo question</button>
+          </section>
         </div>
-        <div class="settings">
+        <div class="settings" id="challengeSetup" tabindex="-1">
+          <div class="vq-main-tabs" role="tablist" aria-label="Game mode">
+            <button id="soloTab" type="button" role="tab" aria-controls="soloPanel" aria-selected="true" data-i18n="solo">Single Player</button>
+            <button id="multiTab" type="button" role="tab" aria-controls="multiPanel" aria-selected="false" tabindex="-1" data-i18n="multi">Multiplayer</button>
+          </div>
+          <div id="soloPanel" role="tabpanel" aria-labelledby="soloTab">
           <div class="section-top"><h2>Set up your challenge</h2><span id="bankCount" class="pill">Loading…</span></div>
           <p class="muted">Choose how you want to study. Every question has four options and reveals all three forms once you answer. Ten-question sessions adapt faster, while longer sessions progress more gradually.</p>
           <!-- Biblioteca de desafíos: interfaz estilo consola, sin cambiar el motor de juego. -->
@@ -158,6 +160,7 @@
               </fieldset>
             </div>
             <div class="vq-selection-summary" aria-live="polite"><span aria-hidden="true">●</span><strong>YOUR LOADOUT</strong><span id="vqSelectionSummary">Mixed Challenge · 10 questions · No time limit</span></div>
+            <div class="vq-start-action"><button id="startButton" class="btn" type="button" data-i18n="startChallenge">Start Challenge</button></div>
             <!-- Los selects originales son la fuente de verdad que utiliza app.js. -->
             <div class="vq-native-selects" hidden>
               <label for="modeSelect">Practice type</label>
@@ -174,17 +177,115 @@
             <p id="masteryCaption">Your practice progress will appear here.</p>
             <p class="storage-note" id="storageNote" hidden>Private browsing/storage restrictions: progress may not persist after closing this page.</p>
           </div>
-          <section class="multiplayer-start" aria-label="Multiplayer">
-            <h3>Multiplayer · Race against the clock</h3>
-            <p>Compete live with 10–50 players. Create a room, share the six-character code and find the winner on the leaderboard.</p>
-            <div class="multiplayer-buttons">
-              <button id="createRoomButton" class="btn" type="button">Create a room</button>
-              <button id="joinRoomButton" class="btn btn-secondary" type="button">Join a room</button>
+          <p class="hint">Earn <b>10 points</b> plus difficulty bonuses and streak points. Two correct answers level you up; a mistake moves you down. Review missed forms after each round.</p>
+          </div>
+          <div id="multiPanel" role="tabpanel" aria-labelledby="multiTab" hidden>
+      <section id="onlineSetupScreen" class="vq-inline-room" aria-labelledby="onlineSetupTitle">
+        <p class="eyebrow">Multiplayer mode</p>
+        <h2 id="onlineSetupTitle">Create a room</h2>
+        <p class="muted">Each device needs access to the same VerbQuest server. The administrator sets the rules.</p>
+        <div class="online-config-tabs">
+          <button id="tabCreate" class="btn-quiet active" type="button" aria-pressed="true">Create room</button>
+          <button id="tabJoin" class="btn-quiet" type="button" aria-pressed="false">Join room</button>
+        </div>
+        <form id="onlineForm" class="online-form">
+
+          <section class="vq-library"
+                   id="roomChallengePicker"
+                   aria-label="Multiplayer challenge library">
+
+            <div class="vq-library-heading">
+              <div>
+                <span class="vq-library-eyebrow">
+                  YOUR GAME LIBRARY
+                </span>
+                <h3>Choose your challenge</h3>
+              </div>
+
+              <span class="vq-library-count">
+                04 / GAME MODES
+              </span>
+            </div>
+
+            <div class="vq-game-rail" id="vqRoomRail" role="group" aria-label="Multiplayer practice mode">
+              <button class="vq-game-tile is-selected" type="button" data-room-mode="mixed" aria-pressed="true" aria-label="Mixed challenge, selected">
+                <span class="vq-game-cover vq-cover--mixed" aria-hidden="true">
+                  <span class="vq-cover-top">VERBQUEST <span>01</span></span>
+                  <span class="vq-cover-mark">✦</span>
+                  <span class="vq-cover-words">GO<span>WENT</span>GONE</span>
+                  <span class="vq-cover-bottom">ALL VERB FORMS</span>
+                </span>
+                <span class="vq-game-meta"><strong>Mixed Challenge</strong><small>All forms · Adaptive</small></span>
+                <span class="vq-game-selected" aria-hidden="true">✓</span>
+              </button>
+              <button class="vq-game-tile" type="button" data-room-mode="past" aria-pressed="false" aria-label="Simple past challenge">
+                <span class="vq-game-cover vq-cover--past" aria-hidden="true">
+                  <span class="vq-cover-top">VERBQUEST <span>02</span></span>
+                  <span class="vq-cover-mark">↗</span>
+                  <span class="vq-cover-words">GO<span>→</span>WENT</span>
+                  <span class="vq-cover-bottom">SIMPLE PAST</span>
+                </span>
+                <span class="vq-game-meta"><strong>Simple Past</strong><small>Find the past tense</small></span>
+                <span class="vq-game-selected" aria-hidden="true">✓</span>
+              </button>
+              <button class="vq-game-tile" type="button" data-room-mode="participle" aria-pressed="false" aria-label="Past participle challenge">
+                <span class="vq-game-cover vq-cover--participle" aria-hidden="true">
+                  <span class="vq-cover-top">VERBQUEST <span>03</span></span>
+                  <span class="vq-cover-mark">◎</span>
+                  <span class="vq-cover-words">GO<span>→</span>GONE</span>
+                  <span class="vq-cover-bottom">PAST PARTICIPLE</span>
+                </span>
+                <span class="vq-game-meta"><strong>Past Participle</strong><small>Master the third form</small></span>
+                <span class="vq-game-selected" aria-hidden="true">✓</span>
+              </button>
+              <button class="vq-game-tile" type="button" data-room-mode="base" aria-pressed="false" aria-label="Base form challenge">
+                <span class="vq-game-cover vq-cover--base" aria-hidden="true">
+                  <span class="vq-cover-top">VERBQUEST <span>04</span></span>
+                  <span class="vq-cover-mark">Aa</span>
+                  <span class="vq-cover-words">WENT<span>→</span>GO</span>
+                  <span class="vq-cover-bottom">BASE FORM</span>
+                </span>
+                <span class="vq-game-meta"><strong>Base Form</strong><small>Return to the infinitive</small></span>
+                <span class="vq-game-selected" aria-hidden="true">✓</span>
+              </button>
+            </div>
+
+
+            <div class="vq-game-info" aria-live="polite">
+
+              <span class="vq-info-icon"
+                    aria-hidden="true">✦</span>
+
+              <div>
+                <span class="vq-info-overline">
+                  SELECTED CHALLENGE
+                </span>
+
+                <strong id="vqRoomSelected">
+                  Mixed Challenge
+                </strong>
+
+                <p id="vqRoomDescription">
+                  All forms · Adaptive
+                </p>
+              </div>
+
             </div>
           </section>
-          <div class="start-bottom">
-            <p class="hint">Earn <b>10 points</b> plus difficulty bonuses and streak points. Use keys 1–4 and Enter.<br><b>Adaptive difficulty:</b> two correct answers level you up; a mistake moves you down. At high levels, watch out for grammar challenges and tricky verb pairs!<br>After each round, review only the forms you missed.</p>
-            <button id="startButton" class="btn pulse" type="button">Start challenge <span class="arrow" aria-hidden="true">→</span></button>
+          <div><label for="onlineName">Your nickname</label><input id="onlineName" maxlength="22" minlength="2" required placeholder="e.g. Alex" autocomplete="nickname" aria-describedby="onlineNameHint vqNameNotice"></div>
+          <p id="vqNameNotice" class="muted" data-i18n="nameNotice">Choose a respectful nickname.</p>
+          <p class="muted online-name-hint" id="onlineNameHint" data-i18n="nameHint">2–22 characters. No insults, links or impersonation.</p>
+          <div id="joinCodeWrap" hidden><label for="joinCode">Room code</label><input id="joinCode" disabled maxlength="6" minlength="6" placeholder="ABC234" autocapitalize="characters"></div>
+          <div class="controls" id="adminControls">
+            <div><label for="maxPlayers">Maximum players</label><select id="maxPlayers"><option value="10">10 players</option><option value="15">15 players</option><option value="20" selected>20 players</option><option value="30">30 players</option><option value="50">50 players</option></select></div>
+            <div><label for="roomMinutes">Global time limit</label><select id="roomMinutes"><option value="1">1 minute</option><option value="2">2 minutes</option><option value="3" selected>3 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option></select></div>
+            <div hidden><label for="roomMode">Practice mode</label><select id="roomMode"><option value="mixed">Mixed (recommended)</option><option value="past">Simple past</option><option value="participle">Past participle</option><option value="base">Base form</option></select></div>
+          </div>
+          <button id="submitRoomButton" class="btn" type="submit">Create room →</button>
+        </form>
+        <p class="online-error" id="onlineSetupError" role="alert" hidden></p>
+        <p class="online-footer" id="roomCapacityNote">Capacity is a maximum, not a minimum. The administrator can start as soon as one player has joined and does not count as a participant.</p>
+      </section>
           </div>
         </div>
       </section>
@@ -217,34 +318,9 @@
           <p id="difficultyFeedback" class="difficulty-feedback" hidden></p>
         </div>
         <div class="game-bottom">
-          <p class="keyboard-note">Press <b>1–4</b> to answer · <b>Enter</b> to continue</p>
+          <p class="keyboard-note"><span data-i18n="keyboard">Press A–D or 1–4 to answer · Enter to continue</span></p>
           <button id="nextButton" class="btn" type="button" hidden>Next question →</button>
         </div>
-      </section>
-
-      <section id="onlineSetupScreen" class="panel screen online-panel" hidden>
-        <p class="eyebrow">Multiplayer mode</p>
-        <h2 id="onlineSetupTitle">Create a room</h2>
-        <p class="muted">Each device needs access to the same VerbQuest server. The administrator sets the rules.</p>
-        <div class="online-config-tabs">
-          <button id="tabCreate" class="btn-quiet active" type="button">Create room</button>
-          <button id="tabJoin" class="btn-quiet" type="button">Join room</button>
-        </div>
-        <form id="onlineForm" class="online-form">
-          <div><label for="onlineName">Your nickname</label><input id="onlineName" maxlength="22" minlength="2" required placeholder="e.g. Alex" autocomplete="nickname" aria-describedby="onlineNameHint"></div>
-          <p id="vqNameNotice" class="muted">Solo nombres respetuosos. Los nombres ofensivos activan un breve jumpscare con sonido.</p>
-          <p class="muted online-name-hint" id="onlineNameHint">2-22 caracteres. Sin insultos, groserías, enlaces ni nombres que suplanten al equipo.</p>
-          <div id="joinCodeWrap" hidden><label for="joinCode">Room code</label><input id="joinCode" maxlength="6" minlength="6" placeholder="ABC234" autocapitalize="characters"></div>
-          <div class="controls" id="adminControls">
-            <div><label for="maxPlayers">Maximum players</label><select id="maxPlayers"><option value="10">10 players</option><option value="15">15 players</option><option value="20" selected>20 players</option><option value="30">30 players</option><option value="50">50 players</option></select></div>
-            <div><label for="roomMinutes">Global time limit</label><select id="roomMinutes"><option value="1">1 minute</option><option value="2">2 minutes</option><option value="3" selected>3 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option></select></div>
-            <div><label for="roomMode">Practice mode</label><select id="roomMode"><option value="mixed">Mixed (recommended)</option><option value="past">Simple past</option><option value="participle">Past participle</option><option value="base">Base form</option></select></div>
-          </div>
-          <button id="submitRoomButton" class="btn" type="submit">Create room →</button>
-        </form>
-        <p class="online-error" id="onlineSetupError" role="alert" hidden></p>
-        <div class="online-actions"><button id="backFromSetup" class="btn-quiet" type="button">← Back to home</button></div>
-        <p class="online-footer">Capacity is a maximum, not a minimum. The administrator can start as soon as one player has joined and does not count as a participant.</p>
       </section>
 
       <section id="onlineLobbyScreen" class="panel screen online-panel" hidden>
@@ -271,6 +347,7 @@
           <div class="question-area"><span id="onlineType" class="question-type">Simple past</span><h3 id="onlineQuestionTitle">Choose the right form</h3><div id="onlineWord" class="question-word">Go</div><p class="question-subtitle" id="onlineSubtitle"></p></div>
           <div class="answers" id="onlineAnswers"></div>
           <div class="feedback" id="onlineFeedback" aria-live="polite" hidden><h3 id="onlineFeedbackTitle"></h3><p id="onlineFeedbackText"></p></div>
+          <p class="keyboard-note" data-i18n="keyboard">Press A–D or 1–4 to answer · Enter to continue</p>
           <div class="online-actions"><button id="onlineNextButton" class="btn" hidden type="button">Next question →</button></div>
         </div>
         <div id="onlineStandby" class="online-standby" hidden>Prepare yourself! The match is about to begin…</div>
@@ -326,6 +403,7 @@
   </div>
 
   <script src="./challenge-picker.js" defer></script>
+  <script src="./ui-modern.js" defer></script>
   <script src="./app.js" defer></script>
   <script src="./name-policy.js" defer></script>
   <script src="./jumpscare.js" defer></script>
